@@ -3,57 +3,58 @@ import pandas as pd
 import joblib
 import numpy as np
 
-# --- КОНФИГУРАЦИЯ ---
+# --- ТАРТИБ (КОНФИГУРАЦИЯ) ---
 MODEL_PATH = 'final_model_pipeline.joblib'
 MAX_TARGET_GRADE = 100.0
-GRADE_INFO = "Оценка предсказывается по 100-балльной шкале."
+GRADE_INFO = "Баҳо тибқи ҷадвали 100-хола пешгӯӣ карда мешавад."
 
-# --- 1. ЗАГРУЗКА МОДЕЛИ И ПРИЗНАКОВ ---
+# --- 1. БОРГУЗОРӢ (ЗАГРУЗКА) ВА ПЕШГӮӢ ---
 
 @st.cache_resource
 def load_model():
-    """Загрузка сохраненного пайплайна (препроцессор + модель)."""
+    """Боргузории пайплайни (препроцессор + модел) захирашуда."""
     try:
+        # Модел ва препроцессор бояд бо joblib захира шуда бошанд
         pipeline = joblib.load(MODEL_PATH)
         return pipeline
     except FileNotFoundError:
-        st.error(f"Файл модели '{MODEL_PATH}' не найден. Пожалуйста, убедитесь, что он загружен в репозиторий.")
+        st.error(f"Файли модел '{MODEL_PATH}' ёфт нашуд. Лутфан, боварӣ ҳосил кунед, ки он ба репозиторий бор шудааст.")
         return None
 
-# Признаки, которые пользователь должен ввести, и их возможные значения
+# Таърифи хусусиятҳо (Хусусиятҳои тасвириро ба забони тоҷикӣ тарҷума мекунем, аммо арзишҳои моделро нигоҳ медорем)
 FEATURE_DEFS = {
-    'Student_Age': {'type': 'slider', 'min': 18, 'max': 30, 'default': 20, 'label': 'Возраст студента'},
-    'Sex': {'type': 'selectbox', 'options': ['Male', 'Female'], 'default': 'Male', 'label': 'Пол'},
-    'High_School_Type': {'type': 'selectbox', 'options': ['Private', 'State', 'Other'], 'default': 'State', 'label': 'Тип старшей школы'},
+    'Student_Age': {'type': 'slider', 'min': 18, 'max': 30, 'default': 20, 'label': 'Синни донишҷӯ'},
+    'Sex': {'type': 'selectbox', 'options': {'Мард': 'Male', 'Зан': 'Female'}, 'default': 'Мард', 'label': 'Ҷинс'},
+    'High_School_Type': {'type': 'selectbox', 'options': {'Хусусӣ': 'Private', 'Давлатӣ': 'State', 'Дигар': 'Other'}, 'default': 'Давлатӣ', 'label': 'Навъи мактаби миёна'},
     'Scholarship': {'type': 'slider', 'min': 0, 'max': 100, 'default': 50, 'step': 25, 'label': 'Стипендия (%)'},
-    'A6itional_Work': {'type': 'radio', 'options': ['Yes', 'No'], 'default': 'No', 'label': 'Дополнительная работа'},
-    'Sports_activity': {'type': 'radio', 'options': ['Yes', 'No'], 'default': 'No', 'label': 'Спортивная активность'},
-    'Transportation': {'type': 'selectbox', 'options': ['Bus', 'Private', 'Walk'], 'default': 'Bus', 'label': 'Транспорт'},
-    'Weekly_Study_Hours': {'type': 'slider', 'min': 0, 'max': 20, 'default': 4, 'step': 1, 'label': 'Еженедельные часы учебы'},
-    'Attendance': {'type': 'selectbox', 'options': ['Always', 'Sometimes', 'Never'], 'default': 'Always', 'label': 'Посещаемость'},
-    'Reading': {'type': 'radio', 'options': ['Yes', 'No'], 'default': 'Yes', 'label': 'Чтение вне домашки'},
-    'Notes': {'type': 'radio', 'options': ['Yes', 'No'], 'default': 'Yes', 'label': 'Ведение конспектов'},
-    'Listening_in_Class': {'type': 'radio', 'options': ['Yes', 'No'], 'default': 'Yes', 'label': 'Внимательность на уроках'},
-    'Project_work': {'type': 'radio', 'options': ['Yes', 'No'], 'default': 'Yes', 'label': 'Проектная работа'}
+    'A6itional_Work': {'type': 'radio', 'options': {'Ҳа': 'Yes', 'Не': 'No'}, 'default': 'Не', 'label': 'Кори иловагӣ'},
+    'Sports_activity': {'type': 'radio', 'options': {'Ҳа': 'Yes', 'Не': 'No'}, 'default': 'Не', 'label': 'Фаъолияти варзишӣ'},
+    'Transportation': {'type': 'selectbox', 'options': {'Автобус': 'Bus', 'Шахсӣ': 'Private', 'Пиёда': 'Walk'}, 'default': 'Автобус', 'label': 'Нақлиёт'},
+    'Weekly_Study_Hours': {'type': 'slider', 'min': 0, 'max': 20, 'default': 4, 'step': 1, 'label': 'Соатҳои мутолиаи ҳафтаина'},
+    'Attendance': {'type': 'selectbox', 'options': {'Ҳамеша': 'Always', 'Баъзан': 'Sometimes', 'Ҳеҷ гоҳ': 'Never'}, 'default': 'Ҳамеша', 'label': 'Ҳозиршавӣ'},
+    'Reading': {'type': 'radio', 'options': {'Ҳа': 'Yes', 'Не': 'No'}, 'default': 'Ҳа', 'label': 'Мутолиаи иловагӣ'},
+    'Notes': {'type': 'radio', 'options': {'Ҳа': 'Yes', 'Не': 'No'}, 'default': 'Ҳа', 'label': 'Қайдбардорӣ'},
+    'Listening_in_Class': {'type': 'radio', 'options': {'Ҳа': 'Yes', 'Не': 'No'}, 'default': 'Ҳа', 'label': 'Бодиққат гӯш кардан дар дарс'},
+    'Project_work': {'type': 'radio', 'options': {'Ҳа': 'Yes', 'Не': 'No'}, 'default': 'Ҳа', 'label': 'Кори лоиҳавӣ'}
 }
 
-# --- 2. ИНТЕРФЕЙС STREAMLIT ---
+# --- 2. ИНТЕРФЕЙС STREAMLIT (БА ЗАБОНИ ТОҶИКӢ) ---
 
-st.set_page_config(layout="wide", page_title="Прогноз оценки студента")
-st.title("🎯 Прогнозирование оценки студента (XGBoost) на 100 баллов")
+st.set_page_config(layout="wide", page_title="Пешгӯии баҳои донишҷӯ")
+st.title("🎯 Пешгӯии баҳои донишҷӯ (XGBoost) дар ҷадвали 100-хола")
 
 model_pipeline = load_model()
 
 if model_pipeline is not None:
     
     st.markdown("---")
-    st.header("1. Введите данные студента")
+    st.header("1. Маълумоти донишҷӯро ворид кунед")
     
-    # Создание формы для ввода признаков
+    # Эҷоди форма барои ворид кардани хусусиятҳо
     with st.form("student_data_form"):
         input_data = {}
         
-        # Разделение по колонкам для лучшего UX
+        # Ҷудокунӣ ба сутунҳо барои беҳтар кардани истифодабарӣ
         col1, col2, col3 = st.columns(3)
         cols = [col1, col2, col3]
         
@@ -62,61 +63,73 @@ if model_pipeline is not None:
             
             with current_col:
                 label = definition['label']
-                default = definition['default']
+                default_tg = definition['default']
                 
                 if definition['type'] == 'slider':
+                    # Slider танҳо арзишҳои ададиро талаб мекунад, тарҷума лозим нест
                     input_data[key] = st.slider(
                         label, 
                         min_value=definition['min'], 
                         max_value=definition['max'], 
-                        value=default, 
+                        value=definition['default'], 
                         step=definition.get('step', 1)
                     )
                 elif definition['type'] == 'selectbox':
-                    input_data[key] = st.selectbox(label, definition['options'], index=definition['options'].index(default))
+                    # Истифодаи калидҳои тоҷикӣ барои намоиш, аммо гирифтани арзиши англисӣ
+                    tg_options = list(definition['options'].keys())
+                    selected_tg = st.selectbox(label, tg_options, index=tg_options.index(default_tg))
+                    input_data[key] = definition['options'][selected_tg] # Арзиши англисиро захира мекунем
                 elif definition['type'] == 'radio':
-                    input_data[key] = st.radio(label, definition['options'], index=definition['options'].index(default), horizontal=True)
+                    # Истифодаи калидҳои тоҷикӣ барои намоиш, аммо гирифтани арзиши англисӣ
+                    tg_options = list(definition['options'].keys())
+                    selected_tg = st.radio(label, tg_options, index=tg_options.index(default_tg), horizontal=True)
+                    input_data[key] = definition['options'][selected_tg] # Арзиши англисиро захира мекунем
                 
-        submitted = st.form_submit_button("Спрогнозировать оценку")
+        submitted = st.form_submit_button("Пешгӯии баҳо")
 
     if submitted:
         st.markdown("---")
-        st.header("2. Результат прогнозирования")
+        st.header("2. Натиҷаи пешгӯӣ")
         
-        # Преобразование введенных данных в DataFrame
+        # Табдил додани маълумоти воридшуда ба DataFrame
         input_df = pd.DataFrame([input_data])
         
-        # Специальная обработка для 'Scholarship' (преобразование в строку, чтобы соответствовать пайплайну)
-        # Если вы сохранили пайплайн, обученный на float, этот шаг не нужен. 
-        # Если вы обучали на исходных данных, где Scholarship была строкой '50%', 
-        # то логика внутри preprocessor может быть сложной.
-        # Поскольку в 'save_model.py' мы преобразовали ее в float, просто передаем число.
+        # Муносибати махсус барои стипендия (табдил ба ададӣ)
+        # Азбаски мо дар 'save_model.py' онро ҳамчун float коркард кардем, 
+        # дар ин ҷо он аллакай ададӣ аст, зеро slider истифода шудааст.
         
-        # Прогноз
+        # Пешгӯӣ
         try:
             prediction_100 = model_pipeline.predict(input_df)[0]
             prediction_10 = prediction_100 / 10.0
             
-            # Округление для удобства
+            # Мудавваркунӣ барои осонӣ
             pred_100_rounded = round(prediction_100, 2)
             pred_10_rounded = round(prediction_10, 2)
             
             col_pred1, col_pred2 = st.columns(2)
             
             with col_pred1:
-                st.metric(label="Прогнозная оценка (100 баллов)", value=f"{pred_100_rounded} / {MAX_TARGET_GRADE}")
+                st.metric(label="Баҳои пешгӯишаванда (100 хол)", value=f"{pred_100_rounded} / {MAX_TARGET_GRADE}")
                 st.markdown(f"<h3 style='color: green;'>{GRADE_INFO}</h3>", unsafe_allow_html=True)
             
             with col_pred2:
-                st.metric(label="Прогнозная оценка (10 баллов)", value=f"{pred_10_rounded} / 10.0")
+                st.metric(label="Баҳои пешгӯишаванда (10 хол)", value=f"{pred_10_rounded} / 10.0")
             
-            # Дополнительная информация
+            # Маълумоти иловагӣ
             st.markdown("---")
-            st.subheader("Введенные данные:")
-            st.dataframe(input_df.T.rename(columns={0: "Значение"}))
+            st.subheader("Маълумоти воридшуда:")
+            # Барои намоиш, калидҳои тоҷикиро истифода мебарем
+            display_data = {}
+            for key, value in input_data.items():
+                 # Намоиши арзиши аслии интихобшуда (масалан, 'Male'), на калиди англисӣ
+                display_label = FEATURE_DEFS[key]['label']
+                display_data[display_label] = value
+                
+            st.dataframe(pd.DataFrame([display_data]).T.rename(columns={0: "Арзиш"}))
 
         except Exception as e:
-            st.error(f"Произошла ошибка при прогнозировании. Возможно, данные были введены некорректно или модель не обучена на всех комбинациях признаков. Ошибка: {e}")
+            st.error(f"Ҳангоми пешгӯӣ хатогӣ рух дод. Шояд маълумот нодуруст ворид шуда бошад ё модел барномарезӣ нашуда бошад. Хатогӣ: {e}")
 
 else:
-    st.warning("Приложение не может работать без загруженной модели. Пожалуйста, проверьте репозиторий.")
+    st.warning("⚠️ Барнома бе боргузории модел кор карда наметавонад. Лутфан, мавҷудияти файли 'final_model_pipeline.joblib'-ро дар репозиторий тафтиш кунед.")
