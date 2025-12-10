@@ -25,15 +25,15 @@ def load_model():
 FEATURE_DEFS = {
     'Student_Age': {'type': 'slider', 'min': 18, 'max': 30, 'default': 20, 'label': 'Синни донишҷӯ'},
     'Sex': {'type': 'selectbox', 'options': {'Мард': 'Male', 'Зан': 'Female'}, 'default': 'Мард', 'label': 'Ҷинс'},
-    'High_School_Type': {'type': 'selectbox', 'options': {'Хусусӣ': 'Private', 'Давлатӣ': 'State', 'Дигар': 'Other'}, 'default': 'Давлатӣ', 'label': 'Навъи мактаби миёна'},
+    'High_School_Type': {'type': 'selectbox', 'options': {'Хусусӣ': 'Private', 'Давлатӣ': 'State', 'Дигар': 'Other'}, 'default': 'Давлатӣ', 'label': 'Намуди мактаби миёна'},
     'Scholarship': {'type': 'slider', 'min': 0, 'max': 100, 'default': 50, 'step': 25, 'label': 'Стипендия (%)'},
     'A6itional_Work': {'type': 'radio', 'options': {'Ҳа': 'Yes', 'Не': 'No'}, 'default': 'Не', 'label': 'Кори иловагӣ'},
     'Sports_activity': {'type': 'radio', 'options': {'Ҳа': 'Yes', 'Не': 'No'}, 'default': 'Не', 'label': 'Фаъолияти варзишӣ'},
     'Transportation': {'type': 'selectbox', 'options': {'Автобус': 'Bus', 'Шахсӣ': 'Private', 'Пиёда': 'Walk'}, 'default': 'Автобус', 'label': 'Нақлиёт'},
-    'Weekly_Study_Hours': {'type': 'slider', 'min': 0, 'max': 20, 'default': 4, 'step': 1, 'label': 'Соатҳои мутолиаи ҳафтаина'},
-    'Attendance': {'type': 'selectbox', 'options': {'Ҳамеша': 'Always', 'Баъзан': 'Sometimes', 'Ҳеҷ гоҳ': 'Never'}, 'default': 'Ҳамеша', 'label': 'Ҳозиршавӣ'},
+    'Weekly_Study_Hours': {'type': 'slider', 'min': 0, 'max': 20, 'default': 4, 'step': 1, 'label': 'Соатҳои таълимии ҳафтаина'},
+    'Attendance': {'type': 'selectbox', 'options': {'Доимӣ': 'Always', 'Баъзан': 'Sometimes', 'Ҳеҷ гоҳ': 'Never'}, 'default': 'Доимӣ', 'label': 'Ҳозиршавӣ ба дарс'},
     'Reading': {'type': 'radio', 'options': {'Ҳа': 'Yes', 'Не': 'No'}, 'default': 'Ҳа', 'label': 'Мутолиаи иловагӣ'},
-    'Notes': {'type': 'radio', 'options': {'Ҳа': 'Yes', 'Не': 'No'}, 'default': 'Ҳа', 'label': 'Қайдбардорӣ'},
+    'Notes': {'type': 'radio', 'options': {'Ҳа': 'Yes', 'Не': 'No'}, 'default': 'Ҳа', 'label': 'Навиштани матни лексия'},
     'Listening_in_Class': {'type': 'radio', 'options': {'Ҳа': 'Yes', 'Не': 'No'}, 'default': 'Ҳа', 'label': 'Бодиққат гӯш кардан дар дарс'},
     'Project_work': {'type': 'radio', 'options': {'Ҳа': 'Yes', 'Не': 'No'}, 'default': 'Ҳа', 'label': 'Кори лоиҳавӣ'}
 }
